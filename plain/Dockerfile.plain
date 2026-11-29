@@ -1,0 +1,11 @@
+# plain/Dockerfile.plain: the toolkit's box plus our plain tool layer, and nothing else.
+# Adds one folder of our own files and points the start script at ours. No download, no install, no new port.
+# Build the toolkit's image first, from the repository root:
+#   docker build -t mine-ai-mcp-play:base .
+# then this one, with the plain/ folder as the whole context and no network:
+#   docker build --pull=false --network=none -f plain/Dockerfile.plain -t dungeon-clawer:plain plain
+ARG BASE=mine-ai-mcp-play:base
+FROM ${BASE}
+USER root
+COPY . /opt/mine-ai-mcp/plain
+ENTRYPOINT ["/usr/bin/tini", "--", "/bin/bash", "/opt/mine-ai-mcp/plain/entrypoint.sh"]

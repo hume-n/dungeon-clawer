@@ -1,0 +1,21 @@
+# compose.plain.yaml: run a model against OUR plain tool layer (plain/) instead of the toolkit's own tools.
+# Layer it after the toolkit's compose.yaml:
+#   docker build -t mine-ai-mcp-play:base .
+#   PLAIN_PROMPT="..." docker compose -f compose.yaml -f compose.plain.yaml up --build
+# It changes three things against compose.yaml:
+#   1. the image: built from plain/Dockerfile.plain (the toolkit's image plus the plain/ folder);
+#   2. PROMPT must be given (PLAIN_PROMPT): no default, so none of the toolkit's tips reach the model;
+#   3. PLAIN_COORDINATES picks whether positions carry the game's own x, y, z (1) or only body-relative ones (0).
+# Everything else (ports on 127.0.0.1 only, the /data run folder, the model and effort settings) is compose.yaml's.
+# The model signs in as Claude Code does inside the box (RUN_MODE=login once); no key or token is kept in this repo.
+services:
+  play:
+    build:
+      context: plain
+      dockerfile: Dockerfile.plain
+      args:
+        BASE: "${BASE_IMAGE:-mine-ai-mcp-play:base}"
+    image: dungeon-clawer:plain
+    environment:
+      PROMPT: "${PLAIN_PROMPT:?set PLAIN_PROMPT to the words the model is given}"
+      PLAIN_COORDINATES: "${PLAIN_COORDINATES:-0}"
